@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Anthropic's APT index, trusted only through their release signature:
-#   InRelease  — clearsigned; gpgv against fork/anthropic-claude-desktop.asc, whose
+#   Release    — signed by Release.gpg; gpgv against fork/anthropic-claude-desktop.asc, whose
 #                fingerprint must be ANTHROPIC_FPR (the one Anthropic's install docs publish)
-#   Packages   — SHA-256 must match the one listed in the verified InRelease
+#   Packages   — SHA-256 must match the one listed in the verified Release
 #   .deb       — SHA-256 must match the one listed in the verified Packages
 #
 # Usage:
@@ -30,15 +30,16 @@ verified_packages() {
 	[[ $fpr == "$ANTHROPIC_FPR" ]] || die "$KEY is not Anthropic's key ($fpr)"
 	gpg --batch --dearmor <"$KEY" >"$TMP/anthropic.gpg"
 
-	curl -fsSL --retry 3 -o "$TMP/InRelease" "$BASE/dists/stable/InRelease"
-	gpgv --keyring "$TMP/anthropic.gpg" --output "$TMP/Release" "$TMP/InRelease" 2>"$TMP/gpgv.log" ||
-		{ cat "$TMP/gpgv.log" >&2; die "InRelease signature does not verify"; }
+	curl -fsSL --retry 3 -o "$TMP/Release" "$BASE/dists/stable/Release"
+	curl -fsSL --retry 3 -o "$TMP/Release.gpg" "$BASE/dists/stable/Release.gpg"
+	gpgv --keyring "$TMP/anthropic.gpg" "$TMP/Release.gpg" "$TMP/Release" 2>"$TMP/gpgv.log" ||
+		{ cat "$TMP/gpgv.log" >&2; die "Release signature does not verify"; }
 
 	listed=$(awk -v f="main/binary-$arch/Packages" '
 		/^SHA256:/ {in_sha = 1; next}
 		/^[^ ]/ {in_sha = 0}
 		in_sha && $3 == f {print $1}' "$TMP/Release")
-	[[ $listed =~ ^[0-9a-f]{64}$ ]] || die "no SHA256 for main/binary-$arch/Packages in InRelease"
+	[[ $listed =~ ^[0-9a-f]{64}$ ]] || die "no SHA256 for main/binary-$arch/Packages in Release"
 
 	curl -fsSL --retry 3 -o "$TMP/Packages-$arch" "$BASE/dists/stable/main/binary-$arch/Packages"
 	actual=$(sha256sum "$TMP/Packages-$arch" | cut -d' ' -f1)
