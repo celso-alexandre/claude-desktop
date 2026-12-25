@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bring every package source up to the newest claude-desktop in Anthropic's signed APT index
-# (fork/official-index.sh: InRelease signature → Packages hash → .deb hash):
+# (fork/official-index.sh: Release signature → Packages hash → .deb hash):
 #   - the pinned official .deb in scripts/setup/official-deb.sh (RPM and AppImage builds),
 #   - the .deb URL/checksum in the Flatpak manifest, and the release in its metainfo.
 # amd64 decides; arm64 pins move only when arm64 has published the same version.

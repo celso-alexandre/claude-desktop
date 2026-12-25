@@ -60,7 +60,7 @@ See [docs/building.md](docs/building.md).
 ## What is verified
 
 - **Anthropic's `.deb`**: [`fork/official-index.sh`](fork/official-index.sh) checks the signed
-  `InRelease` of Anthropic's APT repo with `gpgv` against their release key
+  `Release` of Anthropic's APT repo with `gpgv` against their release key
   ([`fork/anthropic-claude-desktop.asc`](fork/anthropic-claude-desktop.asc), fingerprint
   `31DD DE24 DDFA B679 F42D  7BD2 BAA9 29FF 1A7E CACE`, as published in their install docs),
   then the `Packages` index against the signed hash, then the `.deb` hash against the index.
